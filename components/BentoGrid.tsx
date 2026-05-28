@@ -1,6 +1,5 @@
 'use client'
 import { motion } from 'framer-motion'
-import type { Transition } from 'framer-motion'
 
 const container = {
   hidden: {},
@@ -20,12 +19,6 @@ const tile = {
       damping: 22
     }
   }
-}
-
-const hoverTransition: Transition = {
-  type: 'spring' as const,
-  stiffness: 300,
-  damping: 20
 }
 
 export function BentoGrid({ children }: { children: React.ReactNode }) {
@@ -51,9 +44,11 @@ export function BentoTile({
   return (
     <motion.article
       variants={tile}
-      whileHover={{
-        scale: 1.015,
-        transition: hoverTransition
+      whileHover={{ scale: 1.015 }}
+      transition={{
+        type: 'spring' as const,
+        stiffness: 300,
+        damping: 20
       }}
       className={`relative overflow-hidden bg-[#111118] border border-white/5 rounded-2xl p-4 hover:border-white/10 transition-colors ${className}`}
     >
