@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NexLearn — Student Learning Dashboard
 
-## Getting Started
+A futuristic, fully dynamic student learning dashboard built for the Frontend Intern Challenge.
 
-First, run the development server:
+## 🔗 Links
+- **GitHub:** https://github.com/khushi36048/Nexlearn
+- **Live Demo:** https://nexlearn-khaki.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## 🏗️ Architectural Choices
+
+### Framework — Next.js App Router
+Used Next.js 15 with App Router for true server-side rendering via React Server Components, keeping Supabase API keys secure and never exposed to the client.
+
+### Database — Supabase
+Supabase was chosen for instant PostgreSQL setup, built-in Row Level Security, and excellent TypeScript support. All four tables are fetched server-side.
+
+### Styling — Tailwind CSS
+Used for rapid dark-mode styling. Bento Grid layout built with CSS Grid via Tailwind's responsive utility classes.
+
+### Animations — Framer Motion
+All animations use exclusively `transform` and `opacity` — never layout properties — ensuring zero layout shifts and full GPU acceleration.
+
+---
+
+## ⚡ Server / Client Component Split
+
+| Component | Type | Reason |
+|---|---|---|
+| `app/page.tsx` | Server | Fetches all Supabase data — API keys never reach client |
+| `BentoGrid.tsx` | Client | Framer Motion variants and whileHover |
+| `Sidebar.tsx` | Client | useState for active nav + layoutId animation |
+| `CourseTile.tsx` | Client | Animated progress bar with motion |
+| `HeroTile.tsx` | Client | Framer Motion entrance effects |
+| `ActivityTile.tsx` | Client | Renders heatmap from server props |
+| `SkeletonTile.tsx` | Server | Pure UI, no interactivity needed |
+
+### Parallel Data Fetching
+All four Supabase tables fetched simultaneously using `Promise.all()`:
+
+```typescript
+const [students, tasks, activity, courses] = await Promise.all([
+  supabase.from('students').select('*').single(),
+  supabase.from('upcoming_tasks').select('*'),
+  supabase.from('activity_log').select('*'),
+  supabase.from('courses').select('*')
+])
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Course tiles use `<Suspense>` with skeleton fallbacks so the rest of the dashboard renders immediately.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🔐 Environment Variables
 
-## Learn More
+Copy `.env.example` to `.env.local` and fill in your Supabase credentials:
 
-To learn more about Next.js, take a look at the following resources:
+```env
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+> ⚠️ `.env.local` is listed in `.gitignore` and never committed.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🛠️ Tech Stack
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Tool | Purpose |
+|---|---|
+| Next.js 15 | Framework + Server Components |
+| Supabase | PostgreSQL database |
+| Tailwind CSS | Styling |
+| Framer Motion | Animations |
+| Lucide React | Icons |
+| TypeScript | Type safety |
+| Vercel | Deployment |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## ⚠️ Challenges Faced
+
+### 1. Hydration Mismatch
+`ActivityTile` used `Math.random()` which produced different values on server and client causing a React hydration error. Fixed by fetching real activity data from Supabase so every render is consistent.
+
+### 2. Server / Client Boundary
+Framer Motion requires `'use client'` but data fetching should stay server-side. Solution was to fetch all data in `app/page.tsx` (Server Component) and pass as props to Client Components.
+
+### 3. Supabase RLS
+Row Level Security blocked all reads by default. Fixed by adding explicit `anon` read policies for each table in Supabase SQL Editor.
+
+### 4. TypeScript + Framer Motion
+Framer Motion `transition` type inside `whileHover` caused TypeScript errors on build. Fixed by moving `transition` outside `whileHover` as a separate prop and using `as const` on type values.
+
+### 5. Git Submodule Issue
+A nested git folder caused Vercel to fail with submodule warnings. Fixed by removing the nested `.git` folder and force pushing clean code.
+
+---
+
+## 🚀 Running Locally
+
+```bash
+git clone https://github.com/khushi36048/Nexlearn.git
+cd Nexlearn
+npm install
+cp .env.example .env.local
+# Add your Supabase credentials to .env.local
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000)
